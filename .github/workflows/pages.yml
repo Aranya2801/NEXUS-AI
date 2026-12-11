@@ -1,0 +1,48 @@
+name: Live demo (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", "experiments/results/latest.json", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Build the static demo
+        run: npm run build
+        env:
+          VITE_DEMO: "true"
+          NEXUS_BASE: /NEXUS-AI/
+      - name: SPA fallback and no Jekyll
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+          find dist -name '*.map' -delete
+      - name: Publish to gh-pages
+        run: |
+          cd dist
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish live demo from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

@@ -3,6 +3,13 @@
 **Enterprise multi-agent knowledge intelligence and research platform** — a research-grade, security-first
 RAG system built with FastAPI, LangGraph, PostgreSQL/pgvector and React + TypeScript.
 
+**Live demo: [aranya2801.github.io/NEXUS-AI](https://aranya2801.github.io/NEXUS-AI/)** (sign-in details are filled in, press *Sign in*)
+
+The demo is the real React frontend with an in-browser mock API ([`frontend/src/demo/mockBackend.ts`](frontend/src/demo/mockBackend.ts)).
+It serves a small synthetic corpus and answers by extracting sentences from it, like the backend's offline mock LLM.
+Chat streaming, citations, the knowledge graph, run inspection, reports, evaluation results and the admin pages all work;
+uploads and admin changes are switched off, and nothing is stored after a reload. To try the full stack, use the quick start below.
+
 > **Status: all 18 build phases are implemented and tested** (491 backend tests incl. real PostgreSQL/pgvector, Alembic, S3 and Redis;
 > 56 frontend tests). Two things to keep in mind: (1) every measurement so far was made with **offline mock components**
 > (hashing embedder, extractive mock LLM) on a **synthetic** benchmark, so results validate plumbing and relative strategy behaviour — not real-world answer
@@ -40,6 +47,14 @@ RAG system built with FastAPI, LangGraph, PostgreSQL/pgvector and React + TypeSc
 | API | Auth, collections, upload, documents, chunk "source viewer", job status, `/search`, `/search/advanced`, `/graph/*`, `/chat`, `/agents/runs`, `/conversations`, `/memory/*`, `/reports` (+export), health |
 
 ## Quick start
+
+**Static demo build (what the live demo runs):**
+```bash
+cd frontend && npm ci
+VITE_DEMO=true NEXUS_BASE=/NEXUS-AI/ npm run build   # output in frontend/dist
+```
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs this on every push to `main` and publishes `dist` to the `gh-pages` branch.
+
 
 **Docker Compose (full stack):**
 ```bash

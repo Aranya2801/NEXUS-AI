@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useMatch } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
 import { Badge } from "./ui";
+import { IS_DEMO } from "../demo/demo";
 
 const THEME_KEY = "nexus.theme";
 
@@ -39,7 +40,7 @@ export function Layout() {
       </aside>
       <div className="main">
         <header className="topbar">
-          <span className="muted small">Evidence-grounded research workbench</span>
+          <span className="muted small">{IS_DEMO ? "Demo mode: sample data in your browser, no backend. Uploads and admin changes are off." : "Evidence-grounded research workbench"}</span>
           <div className="row right">
             <Badge tone="info">{user?.role}</Badge>
             <span className="small">{user?.email}</span>

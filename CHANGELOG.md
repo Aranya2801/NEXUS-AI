@@ -4,6 +4,8 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 `infrastructure/scripts/release.py check` requires a section for the current version; the release workflow publishes that section as the GitHub Release notes.
 
 ## [Unreleased]
+### Added
+- Static live demo on GitHub Pages: the frontend runs against an in-browser mock API (`VITE_DEMO=true`), published by `.github/workflows/pages.yml`
 
 ## [0.1.0] - 2026-11-21
 ### Added

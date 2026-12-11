@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext";
 import { ErrorBanner, Spinner, Tabs } from "../components/ui";
+import { DEMO_EMAIL, DEMO_PASSWORD, IS_DEMO } from "../demo/demo";
 
 export const MIN_PASSWORD = 10;
 
@@ -11,9 +12,9 @@ export function LoginPage() {
   const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
   const [mode, setMode] = useState<"login" | "register">("login");
   const [org, setOrg] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(IS_DEMO ? DEMO_EMAIL : "");
   const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState(IS_DEMO ? DEMO_PASSWORD : "");
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(false);
 
@@ -44,6 +45,7 @@ export function LoginPage() {
       <form className="card" onSubmit={submit} aria-label={mode === "login" ? "Sign in" : "Create organization"}>
         <Tabs tabs={[{ id: "login", label: "Sign in" }, { id: "register", label: "Create organization" }]} active={mode} onChange={setMode} />
         <ErrorBanner error={error} />
+        {IS_DEMO && <p className="small muted">Live demo with sample data running in your browser. The sign-in details are filled in; just press Sign in.</p>}
         {mode === "register" && (
           <>
             <div className="field"><label htmlFor="org">Organization name</label><input id="org" value={org} onChange={(e) => setOrg(e.target.value)} required minLength={2} /></div>

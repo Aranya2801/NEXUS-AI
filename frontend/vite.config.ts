@@ -3,6 +3,8 @@ import { defineConfig } from "vitest/config";
 
 // In development the API is proxied under /api so the browser sees one origin (no CORS, JWT never leaves the origin).
 export default defineConfig({
+  // NEXUS_BASE lets the static demo live under a sub-path, e.g. /NEXUS-AI/ on GitHub Pages.
+  base: process.env.NEXUS_BASE ?? "/",
   plugins: [react()],
   server: {
     port: 5173,

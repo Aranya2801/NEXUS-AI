@@ -3,6 +3,10 @@ import { ApiClient } from "../../services/api";
 import type { User } from "../../types/schemas";
 
 const TOKEN_KEY = "nexus.token";
+// Static demo build (GitHub Pages): requests go to an in-browser mock instead of the API. Loaded lazily so normal builds never fetch it.
+const demoFetch: typeof fetch | undefined = import.meta.env.VITE_DEMO === "true"
+  ? async (...a) => (await import("../../demo/mockBackend")).demoFetch(...a)
+  : undefined;
 // sessionStorage (cleared when the tab closes) limits JWT exposure compared with localStorage. A production deployment should
 // prefer an httpOnly cookie issued by the backend; this app uses bearer tokens, so the trade-off is documented in the README.
 const store = { get: () => sessionStorage.getItem(TOKEN_KEY), set: (t: string) => sessionStorage.setItem(TOKEN_KEY, t), clear: () => sessionStorage.removeItem(TOKEN_KEY) };
@@ -30,7 +34,7 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   }, []);
 
   const api = useMemo(
-    () => client ?? new ApiClient(import.meta.env.VITE_API_URL ?? "/api", () => tokenRef.current, logout),
+    () => client ?? new ApiClient(import.meta.env.VITE_API_URL ?? "/api", () => tokenRef.current, logout, demoFetch),
     [client, logout],
   );
 
