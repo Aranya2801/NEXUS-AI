@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -121,6 +122,9 @@ def test_bump_refuses_bad_input(tmp_path, monkeypatch):
             R.bump(bad)
     with pytest.raises(SystemExit, match="already at"):
         R.bump("0.1.0")
+    # empty [Unreleased] in the copy, whatever the real CHANGELOG currently lists there
+    cl = (root / "CHANGELOG.md").read_text()
+    (root / "CHANGELOG.md").write_text(re.sub(r"(## \[Unreleased\]\n).*?(?=\n## \[)", r"\1", cl, count=1, flags=re.S))
     with pytest.raises(SystemExit, match="empty"):          # nothing documented under [Unreleased]
         R.bump("0.2.0")
 
