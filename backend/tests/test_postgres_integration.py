@@ -1,6 +1,7 @@
 """Runs the retrieval stack against a REAL PostgreSQL + pgvector (via the `pgserver` dev dependency).
 Skipped automatically when pgserver is unavailable. Exercises: pgvector `<=>` + HNSW, FTS (`ts_rank_cd`), DDL events,
 asyncpg vector codec, and the same tenant/ACL/version guarantees as the SQLite tests."""
+import os
 import re
 import tempfile
 import uuid
@@ -22,8 +23,34 @@ from app.main import create_app  # noqa: E402
 from tests.helpers import PW, login, make_collection, register, search, seed, upload  # noqa: E402
 
 
+class _ExternalServer:
+    """A PostgreSQL + pgvector server started outside the tests (the CI service container), reached with trust auth.
+    Same two methods the tests use on a pgserver handle."""
+
+    def __init__(self, host: str):
+        self.host = host
+
+    def get_uri(self) -> str:
+        return f"postgresql://postgres@/postgres?host={self.host}"
+
+    def psql(self, sql: str) -> None:
+        import psycopg
+        with psycopg.connect(self.get_uri(), autocommit=True) as conn:
+            conn.execute(sql)
+
+    def cleanup(self) -> None:
+        pass
+
+
 @pytest.fixture(scope="module")
 def pg():
+    # The pgvector library inside the pixeltable-pgserver wheel is built with -march=native (AVX-512), so the bundled server
+    # crashes on CREATE EXTENSION on CPUs without AVX-512, which includes some GitHub runners. CI therefore points the tests at
+    # a pgvector container with NEXUS_TEST_PG_HOST; local runs keep using the bundled server.
+    external = os.environ.get("NEXUS_TEST_PG_HOST")
+    if external:
+        yield _ExternalServer(external)
+        return
     d = tempfile.mkdtemp(prefix="nexus_pg_")
     try:
         srv = pgserver.get_server(d, cleanup_mode="stop")
