@@ -121,7 +121,8 @@ describe("documents", () => {
     expect(await screen.findByText("Page 2")).toBeInTheDocument();
     expect(document.querySelector('[data-chunk="c"]')).toHaveClass("highlight");
     expect(document.querySelector('[data-chunk="a"]')).not.toHaveClass("highlight");
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    // the scroll runs in a passive effect after the commit that rendered "Page 2", so wait for it
+    await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalled());
   });
 });
 
